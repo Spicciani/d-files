@@ -1,0 +1,6 @@
+# Archivio pubblico: tutto indicizzabile tranne gli endpoint.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://contact.d-files-info.workers.dev/sitemap-index.xml

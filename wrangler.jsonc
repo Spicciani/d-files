@@ -1,0 +1,32 @@
+{
+  // Configurazione Cloudflare Workers.
+  //
+  // Nota sul prodotto: dalla v14 l'adapter @astrojs/cloudflare punta a
+  // Workers, non più a Pages. Il risultato per un sito statico è lo stesso —
+  // gli asset sono serviti dalla rete edge senza invocare il Worker — ma il
+  // deploy si fa con `wrangler deploy`, non dalla dashboard di Pages.
+  //
+  // Tenuto volutamente minimo: `main` e il binding degli asset li inietta
+  // l'adapter in fase di build (vedi dist/_worker.js/wrangler.json).
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  // Il nome del Worker determina il sottodominio:
+  //   <name>.<sottodominio-account>.workers.dev
+  // "contact" + account "d-files-info" = contact.d-files-info.workers.dev,
+  // l'URL impostato come `site` in astro.config.mjs. Rinominando qui va
+  // aggiornato anche lì.
+  "name": "contact",
+
+  // Data di riferimento del runtime: fissa il comportamento delle API di
+  // Workers a questa data. Alzarla è una scelta esplicita, non un aggiornamento
+  // automatico — e va fatta insieme a un `npm update wrangler`: una data più
+  // recente del binario workerd installato fa fallire la build in locale.
+  "compatibility_date": "2026-08-01",
+
+  // Le API Node usate da Astro e dalle sue dipendenze a runtime.
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": {
+    "enabled": true
+  }
+}

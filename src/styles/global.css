@@ -1,0 +1,406 @@
+/* ==========================================================================
+   GLOBAL — D-FILES
+   --------------------------------------------------------------------------
+   Ordine di caricamento (unico punto di ingresso: importato dal layout base):
+     1. reset   — azzeramento
+     2. tokens  — variabili
+     3. fonts   — @font-face
+     4. questo file — stili di elemento + primitive riusabili
+
+   Le primitive qui sotto sono le poche ricorrenze che il design ripete in
+   ogni sezione (kicker, micro-label, dati mono, bottoni, campi, card).
+   Tutto ciò che è specifico di una pagina va nel `<style>` del componente:
+   Astro lo scopa da solo.
+   ========================================================================== */
+
+@import './reset.css';
+@import './tokens.css';
+@import './fonts.css';
+
+/* ==========================================================================
+   1. ELEMENTI
+   ========================================================================== */
+
+html {
+  background-color: var(--color-void);
+  /* L'ancoraggio via #hash non deve incollarsi sotto l'header sticky. */
+  scroll-padding-top: var(--space-16);
+}
+
+body {
+  background-color: var(--color-void);
+  color: var(--color-text-secondary);
+  font-family: var(--font-serif);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+}
+
+h2 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-h3);
+}
+
+h4 {
+  font-size: var(--text-h4);
+  line-height: var(--leading-title);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+/* Focus visibile e coerente con l'accento: mai rimosso, solo ridisegnato. */
+:focus-visible {
+  outline: var(--border-width) solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+hr {
+  border: 0;
+  border-top: var(--border-width) solid var(--color-line);
+  margin: 0;
+}
+
+/* ==========================================================================
+   2. IMPIANTO DI PAGINA
+   ========================================================================== */
+
+.container {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-padding);
+}
+
+/* Sezione standard: 104px sopra, 96 sotto. `--section-bottom-lg` per le
+   sezioni che nel design respirano di più (110px). */
+.section {
+  padding-block: var(--section-top) var(--section-bottom);
+}
+
+/* ==========================================================================
+   3. TIPOGRAFIA APPLICATA
+   ========================================================================== */
+
+/* Kicker di sezione: «SEZIONE 02», «APPENDICE A». */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+/* Micro-etichetta sopra un valore o un campo. */
+.micro-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+/* Dati: ID caso, coordinate, timestamp. Mono, traccia stretta, mai maiuscolo
+   per forza — l'ID è già scritto come va scritto. */
+.data {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-data);
+  color: var(--color-text-fainter);
+}
+
+/* Numero grande di statistica. */
+.stat {
+  font-family: var(--font-mono);
+  font-size: var(--text-stat);
+  letter-spacing: var(--tracking-hero);
+  color: var(--color-text-high);
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+  max-width: 54ch;
+}
+
+/* ==========================================================================
+   4. CONTROLLI
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--button-padding-y) var(--button-padding-x);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-button);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+}
+
+/* Azione primaria: superficie accento piena con alone. */
+.btn--accent {
+  padding: var(--button-padding-y-lg) var(--button-padding-x-lg);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: var(--glow-accent);
+}
+
+.btn--accent:hover {
+  background-color: var(--color-accent-hover);
+  color: var(--color-on-accent);
+}
+
+/* Azione secondaria: solo contorno. */
+.btn--ghost {
+  padding: var(--button-padding-y-lg) 22px;
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+.btn--ghost:hover {
+  border-color: #3e5b58;
+  color: var(--color-text-high);
+}
+
+/* Chip: filtri e categorie. Lo stato attivo si accende di accento. */
+.chip {
+  padding: var(--nav-padding-y) 14px;
+  border: var(--border-width) solid var(--color-border-field);
+  background-color: transparent;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-data-wide);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.chip[aria-pressed='true'],
+.chip.is-active {
+  border-color: var(--color-accent);
+  background-color: rgb(121 231 216 / 0.1);
+  color: var(--color-accent);
+}
+
+/* ==========================================================================
+   5. CAMPI
+   ========================================================================== */
+
+.field {
+  display: grid;
+  gap: 9px;
+}
+
+.field__control {
+  width: 100%;
+  padding: var(--field-padding-y) var(--field-padding-x);
+  background-color: var(--color-surface-raised);
+  border: var(--border-width) solid var(--color-border-field);
+  border-radius: var(--radius);
+  color: var(--color-text-high);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem; /* 13px */
+  outline: none;
+  transition:
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+/* Il resoconto lungo è prosa, non un dato: torna al serif. */
+textarea.field__control {
+  font-family: var(--font-serif);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body);
+  resize: vertical;
+}
+
+.field__control::placeholder {
+  color: var(--color-text-fainter);
+}
+
+.field__control:focus {
+  border-color: var(--color-accent);
+  background-color: #101718;
+}
+
+/* ==========================================================================
+   6. SUPERFICI
+   ========================================================================== */
+
+/* Pannello con barra di intestazione (registro, modulo, scheda caso). */
+.panel {
+  border: var(--border-width) solid #1e2629;
+  background-color: var(--color-surface);
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--rhythm-label-lg) 22px;
+  border-bottom: var(--border-width) solid #1e2629;
+  background-color: var(--color-chrome);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.card {
+  padding: var(--card-padding);
+  min-height: var(--card-min-height);
+  background-color: var(--color-surface);
+  transition: background-color var(--transition-fast);
+}
+
+.card:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* Griglia di card senza gutter: il gap di 1px sul fondo linea *è* il bordo. */
+.card-grid {
+  display: grid;
+  gap: var(--grid-hairline);
+  background-color: var(--color-line);
+  border: var(--border-width) solid var(--color-line);
+}
+
+/* Estratto di documento: l'unico blocco chiaro del sito. */
+.paper {
+  padding: var(--space-5) 22px;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-prose);
+}
+
+/* ==========================================================================
+   7. ATMOSFERA
+   --------------------------------------------------------------------------
+   I due strati di fondo del layout. Entrambi `pointer-events: none` e
+   `aria-hidden`: sono texture, non contenuto.
+   ========================================================================== */
+
+/* Grana fissa sopra tutto, in screen. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Griglia millimetrata, sfumata verso il basso da una maschera radiale. */
+.grid-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 78%);
+}
+
+/* ==========================================================================
+   8. UTILITÀ
+   ========================================================================== */
+
+/* Visibile agli screen reader, non agli occhi. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Dato redatto: il nero sopra il testo. Resta selezionabile solo di nome —
+   `user-select: none` impedisce di copiarlo per sbaglio. */
+.redacted {
+  background-color: currentColor;
+  color: transparent;
+  user-select: none;
+}
+
+/* ==========================================================================
+   9. ADATTAMENTO
+   --------------------------------------------------------------------------
+   Un solo breakpoint dichiarato qui: il padding di pagina. Il resto del
+   design è fluido per costruzione (clamp sui display, griglie in minmax).
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  :root {
+    --page-padding: var(--page-padding-sm);
+    --section-top: var(--space-16);
+    --section-bottom: var(--space-12);
+    --section-bottom-lg: var(--space-16);
+    --gap-columns: var(--space-10);
+  }
+}

@@ -1,0 +1,102 @@
+---
+/**
+ * BaseLayout — scheletro di ogni pagina.
+ *
+ * Responsabilità: <html>, <head> (delegato a BaseHead), gli strati di
+ * atmosfera e i punti di innesto per header/footer. Non contiene navigazione
+ * né piede: quelli arrivano come slot, così il layout resta usabile anche per
+ * pagine spoglie (404, ricevute, anteprime di stampa).
+ *
+ * Slot disponibili:
+ *   head    — tag extra dentro <head> (JSON-LD scritto a mano, preload, feed)
+ *   header  — barra di navigazione
+ *   default — contenuto, dentro <main>
+ *   footer  — piede pagina
+ */
+
+import type { ComponentProps } from 'astro/types';
+import BaseHead from '../components/BaseHead.astro';
+import { SITE_LANG } from '../consts';
+
+/* Unico punto d'ingresso del design system: reset, token, font e primitive
+   entrano da qui, quindi ogni pagina che usa questo layout li ha per forza. */
+import '../styles/global.css';
+
+/* I meta sono tutti e soli quelli di BaseHead: nessuna duplicazione del tipo. */
+type Props = ComponentProps<typeof BaseHead>;
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE_LANG}>
+  <head>
+    <BaseHead {...props} />
+    <slot name="head" />
+  </head>
+
+  <body>
+    {/* Grana: strato fisso sopra tutto, puramente decorativo. */}
+    <div class="grain" aria-hidden="true"></div>
+
+    <a class="skip-link" href="#contenuto">Salta al contenuto</a>
+
+    <div class="shell">
+      {/* Griglia millimetrata: sfuma verso il basso, resta dietro a tutto. */}
+      <div class="grid-backdrop" aria-hidden="true"></div>
+
+      <slot name="header" />
+
+      <main id="contenuto">
+        <slot />
+      </main>
+
+      <slot name="footer" />
+    </div>
+  </body>
+</html>
+
+<style>
+  /* Contenitore di posizionamento per la griglia di fondo.
+     `overflow-x: clip` invece di `hidden`: non crea un contenitore di
+     scroll, quindi `position: sticky` continua a funzionare nell'header. */
+  .shell {
+    position: relative;
+    min-height: 100dvh;
+    overflow-x: clip;
+    /* Colonna flex per tenere il footer in fondo anche sulle pagine corte
+       (404, ricevute): è `main` a prendersi lo spazio che avanza. */
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shell > main {
+    flex: 1 0 auto;
+  }
+
+  /* Tutto ciò che sta nella shell va sopra la griglia. */
+  .shell > :global(*:not(.grid-backdrop)) {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Salto al contenuto: fuori campo finché non riceve il focus da tastiera. */
+  .skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 100;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-button);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+</style>

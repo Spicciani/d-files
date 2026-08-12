@@ -1,0 +1,99 @@
+---
+/**
+ * BaseHead — tutto il contenuto di <head>, parametrico.
+ *
+ * Sta in un componente separato dal layout per una ragione pratica: i meta
+ * sono la parte che cambia più spesso e va letta tutta insieme, senza
+ * scorrere il markup della pagina.
+ */
+
+import { SITE_NAME, SITE_DESCRIPTION, SITE_OG_IMAGE, SITE_LOCALE } from '../consts';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Immagine social: percorso assoluto dal root o URL completo. */
+  image?: string;
+  /** `article` per le schede caso, `website` per il resto. */
+  ogType?: 'website' | 'article';
+  /** Esclude la pagina dagli indici (bozze, pagine di servizio). */
+  noindex?: boolean;
+  /** Sovrascrive il canonico calcolato: serve solo per contenuti duplicati
+   *  che devono puntare altrove (es. pagina 2 di un elenco). */
+  canonical?: string;
+  /** Oggetto (o array di oggetti) JSON-LD serializzato in `<script>`. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image = SITE_OG_IMAGE,
+  ogType = 'website',
+  noindex = false,
+  canonical,
+  jsonLd,
+} = Astro.props;
+
+/**
+ * Canonico. `Astro.site` è impostato in astro.config.mjs, quindi in build è
+ * sempre definito; in dev vale comunque perché lo leggiamo dalla stessa
+ * config. Normalizziamo togliendo lo slash finale (la home resta "/") per
+ * non generare due URL canonici per la stessa pagina.
+ */
+const base = Astro.site ?? new URL(Astro.url.origin);
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonicalURL = canonical ?? new URL(path, base).href;
+
+/** Le immagini social devono essere assolute: i crawler non risolvono i path relativi. */
+const imageURL = new URL(image, base).href;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+{/* Favicon: SVG per i browser moderni, ICO come ripiego. Il tema del
+    browser (barra indirizzi su mobile) segue il fondo del sito. */}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#0A0D0E" />
+
+{/* Sitemap: dichiarata anche qui oltre che in robots.txt. */}
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+{/* --- Open Graph --- */}
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={SITE_LOCALE} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+{/* --- Twitter / X --- */}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+
+{/* --- Dati strutturati ---
+    Due strade: la prop `jsonLd` per il caso normale, e lo slot "head" del
+    layout per tutto ciò che va scritto a mano. */}
+{
+  jsonLd && (
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonLd)}
+    />
+  )
+}

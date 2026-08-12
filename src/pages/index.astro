@@ -1,0 +1,150 @@
+---
+/**
+ * Home — segnaposto.
+ *
+ * Lo scaffold si ferma qui: nessun contenuto reale, nessun dato finto.
+ * Questa pagina esiste per verificare che layout, token e font si tengano
+ * insieme. Le sezioni del design (hero, metodo, casi, scheda, modulo) vanno
+ * costruite come componenti in `src/components/` e composte qui.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE_DEFAULT, SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '../consts';
+
+/* Dati strutturati della home. Le schede caso useranno invece `Article`
+   o `Report`, passandoli con la stessa prop. */
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  inLanguage: 'it-IT',
+};
+---
+
+<BaseLayout title={SITE_TITLE_DEFAULT} jsonLd={jsonLd}>
+  <header slot="header" class="site-header">
+    <div class="site-header__inner container">
+      <div class="wordmark">
+        <span class="wordmark__name">D&#8209;FILES</span>
+        <span class="wordmark__note">Archivio d'indagine · est. 2019</span>
+      </div>
+      <span class="micro-label">Scaffold</span>
+    </div>
+  </header>
+
+  <section class="section container placeholder">
+    <p class="kicker">Fasc. 000 — impianto</p>
+    <h1 class="placeholder__title">
+      Struttura in piedi.<br />
+      <span class="placeholder__title-em">Il contenuto</span> <span
+        class="placeholder__title-accent">arriva dopo</span
+      >.
+    </h1>
+    <p class="lead">
+      Progetto Astro, design system e layout di base sono pronti. Le pagine di
+      contenuto non sono ancora state scritte: questa home è un segnaposto che
+      serve solo a verificare token, font e impianto tipografico.
+    </p>
+
+    <div class="placeholder__actions">
+      <span class="btn btn--accent">Bottone accento</span>
+      <span class="btn btn--ghost">Bottone contorno</span>
+    </div>
+  </section>
+
+  <footer slot="footer" class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© 2026 D&#8209;Files — documento non classificato</span>
+      <span>Scaffold v0.0.1</span>
+    </div>
+  </footer>
+</BaseLayout>
+
+<style>
+  /* Stili locali alla home: Astro li scopa su questo componente.
+     Le regole riusabili stanno in `global.css`, non qui. */
+
+  .site-header {
+    border-bottom: var(--border-width) solid var(--color-line);
+    background-color: rgb(10 13 14 / 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-block: 22px;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: var(--rhythm-label-lg);
+    flex-wrap: wrap;
+  }
+
+  .wordmark__name {
+    font-family: var(--font-mono);
+    font-size: var(--text-wordmark);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--color-text-high);
+  }
+
+  .wordmark__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .placeholder__title {
+    margin-block: var(--rhythm-block-lg) 0;
+  }
+
+  .placeholder__title-em {
+    font-style: italic;
+    font-weight: var(--weight-light);
+    color: #9eaaaa;
+  }
+
+  .placeholder__title-accent {
+    color: var(--color-accent);
+  }
+
+  .placeholder .lead {
+    margin-top: var(--rhythm-title-lg);
+  }
+
+  .placeholder__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--space-10);
+    flex-wrap: wrap;
+  }
+
+  .site-footer {
+    border-top: var(--border-width) solid var(--color-line);
+    background-color: var(--color-footer);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-4);
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-data-wide);
+    text-transform: uppercase;
+    color: var(--color-text-footer);
+  }
+</style>

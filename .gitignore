@@ -1,0 +1,22 @@
+# Build
+dist/
+.astro/
+
+# Dipendenze
+node_modules/
+
+# Cloudflare
+.wrangler/
+# `worker-configuration.d.ts` è generato da `npm run cf-typegen` ma resta
+# versionato di proposito: tsconfig lo referenzia, e senza il file un clone
+# pulito non passerebbe `astro check`.
+
+# Ambiente
+.env
+.env.production
+.dev.vars
+
+# Sistema
+.DS_Store
+*.log
+npm-debug.log*
