@@ -1,11 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*.astro", "**/*.ts", "**/*.tsx"],
-  "exclude": ["dist", "node_modules", ".astro"],
   "compilerOptions": {
-    /* I tipi delle env/binding di Cloudflare (generati da `wrangler types`)
-       e quelli di Astro per i file .astro. */
-    "types": ["astro/client", "./worker-configuration.d.ts"],
-    "strictNullChecks": true
+    /* Tipi dei binding Cloudflare, generati da `npm run cf-typegen`. */
+    "types": ["astro/client", "./worker-configuration.d.ts"]
   }
 }

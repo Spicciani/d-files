@@ -1,0 +1,150 @@
+---
+/**
+ * Intestazione del sito.
+ *
+ * La voce di navigazione corrispondente alla pagina corrente riceve
+ * `aria-current="page"`: è ciò che la evidenzia, senza classi aggiuntive.
+ */
+
+import { NAV } from '../consts';
+
+/* `startsWith` e non uguaglianza: così /casi resta attivo anche su
+   /casi/<slug>. Confronto sul percorso senza slash finale. */
+const percorso = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const attiva = (href: string) => percorso === href || percorso.startsWith(`${href}/`);
+---
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a href="/" class="wordmark" aria-label="D-Files, home">
+      <span class="wordmark__name">D&#8209;FILES</span>
+      <span class="wordmark__note">Archivio d'indagine · est. 2019</span>
+    </a>
+
+    <nav class="nav" aria-label="Navigazione principale">
+      {
+        NAV.map(({ href, label }) =>
+          href === '/segnala' ? (
+            <a href={href} class="nav__cta" aria-current={attiva(href) ? 'page' : undefined}>
+              <span class="nav__dot" aria-hidden="true"></span>
+              {label}
+            </a>
+          ) : (
+            <a href={href} class="nav__link" aria-current={attiva(href) ? 'page' : undefined}>
+              {label}
+            </a>
+          ),
+        )
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: var(--border-width) solid var(--color-line);
+    background-color: rgb(10 13 14 / 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-block: 22px;
+    flex-wrap: wrap;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: var(--rhythm-label-lg);
+    flex-wrap: wrap;
+    color: inherit;
+  }
+
+  .wordmark__name {
+    font-family: var(--font-mono);
+    font-size: var(--text-wordmark);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--color-text-high);
+    transition: color var(--transition);
+  }
+
+  .wordmark:hover .wordmark__name {
+    color: var(--color-accent);
+  }
+
+  .wordmark__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-nav);
+    text-transform: uppercase;
+    flex-wrap: wrap;
+  }
+
+  .nav__link {
+    color: var(--color-text-secondary-dim);
+  }
+
+  .nav__link:hover,
+  .nav__link[aria-current='page'] {
+    color: var(--color-accent);
+  }
+
+  .nav__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--nav-padding-y) var(--nav-padding-x);
+    border: var(--border-width) solid var(--color-accent-border);
+    background-color: var(--color-accent-veil);
+    color: var(--color-accent);
+    transition:
+      background-color var(--transition),
+      border-color var(--transition);
+  }
+
+  .nav__cta:hover,
+  .nav__cta[aria-current='page'] {
+    background-color: var(--color-accent-veil-strong);
+    border-color: var(--color-accent);
+  }
+
+  /* Il punto che pulsa: segnale «in ascolto». Fermo per chi ha chiesto
+     meno movimento — il reset globale azzera la durata dell'animazione. */
+  .nav__dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-accent);
+    border-radius: 50%;
+    animation: pulsa 2.6s steps(1) infinite;
+  }
+
+  @keyframes pulsa {
+    0%,
+    55% {
+      opacity: 1;
+    }
+    56%,
+    100% {
+      opacity: 0.18;
+    }
+  }
+</style>

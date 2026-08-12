@@ -1,0 +1,503 @@
+---
+/**
+ * Scheda di un singolo caso — impaginata come un fascicolo.
+ *
+ * La colonna sinistra è il rapporto (prosa serif); la destra è la scheda
+ * tecnica (dati in monospace). Sotto i 900px la scheda tecnica passa sopra
+ * il testo: chi legge da telefono vuole prima sapere di che caso si tratta.
+ */
+
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Briciole from '../../components/Briciole.astro';
+import StatoBadge from '../../components/StatoBadge.astro';
+import { tuttiICasi, dataEstesa, dataISO, dataBreve } from '../../lib/casi';
+import { schemaCaso, schemaBriciole } from '../../lib/seo';
+import { STATI } from '../../consts';
+
+export const getStaticPaths = (async () => {
+  const casi = await tuttiICasi();
+  return casi.map((caso, i) => ({
+    params: { slug: caso.id },
+    /* Passo anche i vicini per la navigazione in fondo: calcolarli qui
+       evita di rileggere la collection dentro la pagina. */
+    props: {
+      caso,
+      precedente: casi[i + 1] ?? null,
+      successivo: casi[i - 1] ?? null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { caso, precedente, successivo } = Astro.props;
+const d = caso.data;
+const { Content } = await render(caso);
+
+const percorso = [
+  { label: 'Casi', href: '/casi' },
+  { label: d.titolo, href: `/casi/${caso.id}` },
+];
+
+/**
+ * Immagine per le anteprime social, generata esplicitamente.
+ *
+ * `d.copertina.src` non va bene: punta al JPEG sorgente, che in build non
+ * viene mai emesso — Astro pubblica solo le varianti prodotte da <Image>.
+ * `getImage()` invece dichiara la variante e ne garantisce l'emissione.
+ *
+ * JPEG e non WebP perché alcuni crawler social non lo interpretano; 1200×630
+ * è il formato che si aspettano.
+ */
+const og = await getImage({
+  src: d.copertina,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpeg',
+});
+
+const jsonLd = [
+  schemaCaso({
+    slug: caso.id,
+    titolo: d.titolo,
+    riassunto: d.riassunto,
+    data: d.data,
+    immagine: og.src,
+    tag: d.tag,
+    luogo: d.luogo,
+  }),
+  schemaBriciole(percorso),
+];
+
+/* Il titolo del tab porta il protocollo: in una finestra con venti schede
+   aperte, «D-F/2026/041» distingue più di «La campana di…». */
+const title = `${d.titolo} — ${d.protocollo} | D-Files`;
+---
+
+<BaseLayout
+  title={title}
+  description={d.riassunto}
+  image={og.src}
+  ogType="article"
+  publishedTime={d.data.toISOString()}
+  modifiedTime={d.data.toISOString()}
+  jsonLd={jsonLd}
+>
+  <article class="fascicolo">
+    <header class="container fascicolo__testata">
+      <Briciole percorso={percorso} />
+
+      <p class="fascicolo__protocollo">
+        <span class="fascicolo__n">{d.protocollo}</span>
+        <StatoBadge stato={d.stato} dimensione="md" />
+      </p>
+
+      <h1 class="fascicolo__titolo">{d.titolo}</h1>
+      <p class="lead fascicolo__riassunto">{d.riassunto}</p>
+
+      <p class="fascicolo__data">
+        {d.luogo} · <time datetime={dataISO(d.data)}>{dataEstesa(d.data)}</time>
+      </p>
+    </header>
+
+    <div class="container fascicolo__media">
+      <figure>
+        <Image
+          src={d.copertina}
+          alt={d.copertinaAlt}
+          widths={[640, 1024, 1600]}
+          sizes="(max-width: 1100px) 100vw, 1100px"
+          loading="eager"
+          fetchpriority="high"
+          class="fascicolo__img"
+        />
+        <figcaption class="fascicolo__didascalia">{d.copertinaAlt}</figcaption>
+      </figure>
+    </div>
+
+    <div class="container fascicolo__corpo">
+      <div class="prosa">
+        <Content />
+      </div>
+
+      <aside class="scheda" aria-labelledby="scheda-titolo">
+        <p class="panel__head" id="scheda-titolo">
+          <span>Scheda tecnica</span>
+          <span class="scheda__mod">MOD. 3/C</span>
+        </p>
+
+        <dl class="scheda__dati">
+          <dt>Protocollo</dt>
+          <dd class="scheda__accento">{d.protocollo}</dd>
+
+          <dt>Stato</dt>
+          <dd>{STATI[d.stato].label}</dd>
+
+          <dt>Luogo</dt>
+          <dd>{d.luogo}</dd>
+
+          {
+            d.coordinate && (
+              <>
+                <dt>Coordinate</dt>
+                <dd>{d.coordinate}</dd>
+              </>
+            )
+          }
+
+          {
+            d.testimoni !== undefined && (
+              <>
+                <dt>Testimoni</dt>
+                <dd>{d.testimoni}</dd>
+              </>
+            )
+          }
+
+          <dt>Data</dt>
+          <dd><time datetime={dataISO(d.data)}>{dataBreve(d.data)}</time></dd>
+        </dl>
+
+        {
+          d.rilevazioni.length > 0 && (
+            <div class="scheda__blocco">
+              <p class="micro-label">Rilevazioni</p>
+              <ul class="scheda__lista" role="list">
+                {d.rilevazioni.map((r) => (
+                  <li>{r}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="scheda__blocco">
+          <p class="micro-label">Classificazione</p>
+          <ul class="scheda__tag" role="list">
+            {d.tag.map((t) => <li class="scheda__chip">{t}</li>)}
+          </ul>
+        </div>
+
+        <p class="scheda__firma">
+          <span>Firma</span>
+          <span class="redacted">██████</span>
+        </p>
+      </aside>
+    </div>
+
+    <!-- Navigazione fra fascicoli adiacenti in ordine cronologico. -->
+    <nav class="container fascicolo__vicini" aria-label="Altri fascicoli">
+      {
+        precedente ? (
+          <a href={`/casi/${precedente.id}`} class="vicino">
+            <span class="micro-label">← Fascicolo precedente</span>
+            <span class="vicino__titolo">{precedente.data.titolo}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        successivo ? (
+          <a href={`/casi/${successivo.id}`} class="vicino vicino--dx">
+            <span class="micro-label">Fascicolo successivo →</span>
+            <span class="vicino__titolo">{successivo.data.titolo}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .fascicolo__testata {
+    padding-block: var(--section-top) 0;
+    max-width: 1100px;
+  }
+
+  .fascicolo__protocollo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--rhythm-block);
+  }
+
+  .fascicolo__n {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-data-wide);
+    color: var(--color-accent);
+  }
+
+  .fascicolo__titolo {
+    margin-top: var(--space-4);
+    font-size: var(--text-h3-lg);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .fascicolo__riassunto {
+    margin-top: var(--rhythm-title);
+    max-width: 62ch;
+  }
+
+  .fascicolo__data {
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-data);
+    color: var(--color-text-fainter);
+  }
+
+  .fascicolo__media {
+    max-width: 1100px;
+    margin-top: var(--space-10);
+  }
+
+  .fascicolo__img {
+    width: 100%;
+    height: auto;
+    border: var(--border-width) solid var(--color-line);
+  }
+
+  .fascicolo__didascalia {
+    margin-top: var(--rhythm-label);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-data);
+    color: var(--color-text-fainter);
+  }
+
+  .fascicolo__corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--gap-columns-sm);
+    align-items: start;
+    max-width: 1100px;
+    padding-block: var(--space-16) var(--section-bottom);
+  }
+
+  @media (max-width: 900px) {
+    .fascicolo__corpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Su schermo stretto la scheda tecnica precede il rapporto. */
+    .scheda {
+      order: -1;
+    }
+  }
+
+  /* ---------- Scheda tecnica ---------- */
+  .scheda {
+    position: sticky;
+    top: 96px;
+    border: var(--border-width) solid #1e2629;
+    background-color: var(--color-surface);
+  }
+
+  @media (max-width: 900px) {
+    .scheda {
+      position: static;
+    }
+  }
+
+  .scheda__mod {
+    color: var(--color-accent);
+  }
+
+  .scheda__dati {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--rhythm-label) var(--space-4);
+    margin: 0;
+    padding: var(--space-5) var(--card-padding);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.5;
+  }
+
+  .scheda__dati dt {
+    letter-spacing: var(--tracking-data);
+    text-transform: uppercase;
+    color: var(--color-text-fainter);
+  }
+
+  .scheda__dati dd {
+    margin: 0;
+    color: var(--color-text-secondary-dim);
+  }
+
+  .scheda__accento {
+    color: var(--color-accent);
+  }
+
+  .scheda__blocco {
+    padding: var(--space-5) var(--card-padding);
+    border-top: var(--border-width) solid var(--color-line-faint);
+  }
+
+  .scheda__lista {
+    display: grid;
+    gap: 6px;
+    margin: var(--rhythm-label) 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.6;
+    color: var(--color-text-secondary-dim);
+  }
+
+  .scheda__tag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-chip);
+    margin: var(--rhythm-label) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scheda__chip {
+    padding: 4px 9px;
+    border: var(--border-width) solid var(--color-border-field);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-data);
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  .scheda__firma {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--card-padding);
+    border-top: var(--border-width) solid #1e2629;
+    background-color: var(--color-chrome);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-fainter);
+  }
+
+  /* ---------- Prosa del rapporto ----------
+     `:global` perché il markup arriva da <Content />, che Astro non scopa
+     con l'hash di questo componente. Il selettore resta comunque confinato
+     dentro `.prosa`. */
+  .prosa {
+    max-width: 68ch;
+    font-size: var(--text-body);
+    line-height: var(--leading-prose);
+    color: var(--color-text-secondary);
+  }
+
+  .prosa :global(p) {
+    margin-bottom: var(--space-6);
+  }
+
+  .prosa :global(h2) {
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-5);
+    font-size: var(--text-h3);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-h3);
+    padding-top: var(--space-5);
+    border-top: var(--border-width) solid var(--color-line);
+  }
+
+  .prosa :global(h3) {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-h4);
+    color: var(--color-text-high);
+  }
+
+  .prosa :global(strong) {
+    color: var(--color-text-high);
+    font-weight: var(--weight-medium);
+  }
+
+  .prosa :global(em) {
+    font-style: italic;
+    color: var(--color-text);
+  }
+
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    margin: 0 0 var(--space-6);
+    padding-left: var(--space-5);
+  }
+
+  .prosa :global(li) {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+  }
+
+  .prosa :global(li::marker) {
+    color: var(--color-accent);
+  }
+
+  /* Tabella di misure: mono, filetti sottili, nessun fondo alternato. */
+  .prosa :global(table) {
+    width: 100%;
+    margin-bottom: var(--space-6);
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+  }
+
+  .prosa :global(th),
+  .prosa :global(td) {
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    text-align: left;
+    border-bottom: var(--border-width) solid var(--color-line-faint);
+  }
+
+  .prosa :global(th) {
+    letter-spacing: var(--tracking-data);
+    text-transform: uppercase;
+    color: var(--color-text-fainter);
+    border-bottom-color: var(--color-border-strong);
+  }
+
+  .prosa :global(td) {
+    color: var(--color-text-secondary-dim);
+  }
+
+  /* ---------- Vicini ---------- */
+  .fascicolo__vicini {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-10);
+    max-width: 1100px;
+    padding-bottom: var(--section-bottom-lg);
+    flex-wrap: wrap;
+  }
+
+  .vicino {
+    display: grid;
+    gap: var(--rhythm-label);
+    max-width: 34ch;
+  }
+
+  .vicino--dx {
+    text-align: right;
+  }
+
+  .vicino__titolo {
+    font-family: var(--font-serif);
+    font-size: var(--text-h4);
+    color: var(--color-text-high);
+    transition: color var(--transition);
+  }
+
+  .vicino:hover .vicino__titolo {
+    color: var(--color-accent);
+  }
+</style>

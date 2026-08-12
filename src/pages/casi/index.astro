@@ -1,0 +1,191 @@
+---
+/**
+ * Indice dell'archivio.
+ *
+ * Il filtro per stato è progressivo: senza JavaScript la pagina mostra tutti
+ * i fascicoli e i pulsanti non compaiono affatto (li rivela lo script). Con
+ * JavaScript, filtra in pagina senza ricaricare — l'archivio è piccolo e
+ * paginarlo lato server sarebbe peggio per tutti.
+ */
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CasoCard from '../../components/CasoCard.astro';
+import Briciole from '../../components/Briciole.astro';
+import { tuttiICasi, conteggi } from '../../lib/casi';
+import { schemaArchivio, schemaBriciole } from '../../lib/seo';
+import { STATI } from '../../consts';
+
+const casi = await tuttiICasi();
+const n = await conteggi();
+
+const percorso = [{ label: 'Casi', href: '/casi' }];
+
+const jsonLd = [
+  schemaArchivio(casi.map((c) => ({ slug: c.id, titolo: c.data.titolo }))),
+  schemaBriciole(percorso),
+];
+
+const filtri = [
+  { chiave: 'tutti', label: 'Tutti', conteggio: n.totale },
+  ...(Object.keys(STATI) as (keyof typeof STATI)[]).map((k) => ({
+    chiave: k,
+    label: STATI[k].label,
+    conteggio: n[k],
+  })),
+];
+
+const descrizione = `Tutti i fascicoli dell'archivio D-Files: ${n.totale} casi di fenomeni anomali, ${n.risolto} spiegati, ${n['in-corso']} in corso, ${n.irrisolto} irrisolti. Rapporti completi.`;
+---
+
+<BaseLayout title="Archivio dei casi — D-Files" description={descrizione} jsonLd={jsonLd}>
+  <div class="container intestazione">
+    <Briciole percorso={percorso} />
+
+    <h1 class="intestazione__titolo">Archivio dei casi</h1>
+    <p class="lead intestazione__lead">
+      Ogni fascicolo contiene il racconto della segnalazione, le misure
+      raccolte, le cause ordinarie escluse e la conclusione — compresa quella
+      che non conclude niente.
+    </p>
+  </div>
+
+  <section class="container archivio" aria-labelledby="stato">
+    <div class="archivio__barra">
+      <h2 class="kicker" id="stato">Filtra per stato</h2>
+
+      <!-- Rivelati dallo script: senza JS non filtrerebbero nulla. -->
+      <div class="filtri" data-filtri hidden>
+        {
+          filtri.map((f) => (
+            <button
+              type="button"
+              class="chip"
+              data-filtro={f.chiave}
+              aria-pressed={f.chiave === 'tutti' ? 'true' : 'false'}
+            >
+              {f.label} <span class="filtri__n">{f.conteggio}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="griglia-casi" data-elenco>
+      {casi.map((caso, i) => <CasoCard caso={caso} conImmagine prioritaria={i < 3} />)}
+    </div>
+
+    <p class="archivio__vuoto" data-vuoto hidden>
+      Nessun fascicolo in questo stato.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  /**
+   * Filtro per stato.
+   *
+   * Nasconde le card con `hidden` invece di rimuoverle: il DOM resta intatto,
+   * il filtro è reversibile e non serve ricostruire niente. Lo stato attivo
+   * vive su `aria-pressed`, che è anche ciò che lo comunica agli screen
+   * reader — nessuna classe parallela da tenere sincronizzata.
+   */
+  const contenitore = document.querySelector<HTMLElement>('[data-filtri]');
+  const elenco = document.querySelector<HTMLElement>('[data-elenco]');
+  const vuoto = document.querySelector<HTMLElement>('[data-vuoto]');
+
+  if (contenitore && elenco && vuoto) {
+    contenitore.hidden = false;
+    const pulsanti = [...contenitore.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+    const card = [...elenco.querySelectorAll<HTMLElement>('[data-stato]')];
+
+    const applica = (scelto: string) => {
+      let visibili = 0;
+      for (const c of card) {
+        const mostra = scelto === 'tutti' || c.dataset.stato === scelto;
+        c.hidden = !mostra;
+        if (mostra) visibili++;
+      }
+      vuoto.hidden = visibili > 0;
+      for (const p of pulsanti) {
+        p.setAttribute('aria-pressed', String(p.dataset.filtro === scelto));
+      }
+    };
+
+    for (const p of pulsanti) {
+      p.addEventListener('click', () => applica(p.dataset.filtro ?? 'tutti'));
+    }
+  }
+</script>
+
+<style>
+  .intestazione {
+    padding-block: var(--section-top) 0;
+  }
+
+  .intestazione__titolo {
+    margin-top: var(--rhythm-block);
+    font-size: var(--text-h2);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .intestazione__lead {
+    margin-top: var(--rhythm-title);
+  }
+
+  .archivio {
+    padding-block: var(--space-16) var(--section-bottom-lg);
+  }
+
+  .archivio__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-bottom: var(--card-padding);
+    border-bottom: var(--border-width) solid var(--color-border-strong);
+    flex-wrap: wrap;
+  }
+
+  .filtri {
+    display: flex;
+    gap: var(--gap-chip);
+    flex-wrap: wrap;
+  }
+
+  .filtri__n {
+    margin-left: 2px;
+    opacity: 0.6;
+  }
+
+  .griglia-casi {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-hairline);
+    background-color: var(--color-line);
+    border: var(--border-width) solid var(--color-line);
+    border-top: none;
+  }
+
+  @media (max-width: 1000px) {
+    .griglia-casi {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .griglia-casi {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .archivio__vuoto {
+    padding: var(--space-16) 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-nav);
+    text-transform: uppercase;
+    color: var(--color-text-fainter);
+  }
+</style>

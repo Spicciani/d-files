@@ -3,8 +3,8 @@
 Sito statico in italiano — archivio d'indagine sui fenomeni anomali.
 Astro 7 · TypeScript strict · deploy su Cloudflare Workers.
 
-**Stato: scaffold.** Impianto, design system e layout sono pronti; le pagine
-di contenuto non sono ancora scritte. La home è un segnaposto.
+**Stato:** sito completo con contenuti segnaposto. Manca solo il backend del
+modulo di segnalazione.
 
 ## Comandi
 
@@ -22,13 +22,30 @@ di contenuto non sono ancora scritte. La home è un segnaposto.
 ```
 src/
 ├─ components/
-│  └─ BaseHead.astro     Tutto il <head>: title, description, canonical,
-│                        Open Graph, Twitter card, favicon, JSON-LD.
+│  ├─ BaseHead.astro     Tutto il <head>: title, description, canonical,
+│  │                     Open Graph, Twitter card, favicon, JSON-LD.
+│  ├─ SiteHeader.astro   Navigazione (default dello slot `header`).
+│  ├─ SiteFooter.astro   Piede (default dello slot `footer`).
+│  ├─ CasoCard.astro     Card di un fascicolo.
+│  ├─ StatoBadge.astro   Etichetta di stato.
+│  └─ Briciole.astro     Breadcrumb visibili.
 ├─ layouts/
 │  └─ BaseLayout.astro   Scheletro di pagina + strati di atmosfera.
 │                        Slot: head, header, default, footer.
+├─ content.config.ts     Schema della collection `casi`.
+├─ content/casi/         Un Markdown per fascicolo. Il nome del file è lo slug.
+├─ lib/
+│  ├─ casi.ts            Accesso alla collection, conteggi, formato date.
+│  └─ seo.ts             Costruttori JSON-LD (grafo sitewide, Article,
+│                        BreadcrumbList, CollectionPage).
+├─ assets/casi/          Copertine (ottimizzate da astro:assets).
 ├─ pages/
-│  ├─ index.astro        Home (segnaposto).
+│  ├─ index.astro        Home
+│  ├─ casi/index.astro   Archivio con filtro per stato
+│  ├─ casi/[slug].astro  Scheda del fascicolo
+│  ├─ chi-sono.astro     Persona e metodo
+│  ├─ segnala.astro      Modulo (solo markup)
+│  ├─ 404.astro          Pagina d'errore
 │  └─ api/
 │     └─ segnalazione.ts Endpoint on-demand del modulo (stub 501).
 ├─ styles/
@@ -38,8 +55,44 @@ src/
 │  ├─ reset.css          Reset minimo.
 │  ├─ fonts.css          @font-face self-hosted.
 │  └─ fonts/             I .woff2 versionati.
-└─ consts.ts             Costanti d'identità (URL, nome, descrizione).
+└─ consts.ts             Identità del sito, navigazione, stati dei fascicoli.
+
+scripts/                 Generatori delle immagini segnaposto (vedi sotto).
 ```
+
+## Contenuti
+
+Un fascicolo è un file Markdown in `src/content/casi/`. Il nome del file è lo
+slug dell'URL. Lo schema è in [`src/content.config.ts`](src/content.config.ts) e
+la build fallisce se il frontmatter non lo rispetta — compresa la copertina, che
+deve esistere davvero.
+
+Campi: `protocollo`, `titolo`, `data`, `luogo`, `coordinate?`, `stato`,
+`riassunto`, `tag`, `copertina`, `copertinaAlt`, `rilevazioni`, `testimoni?`,
+`bozza`.
+
+`stato` è uno fra `risolto`, `in-corso`, `irrisolto`. Le etichette e i colori
+corrispondenti stanno in `STATI` dentro `src/consts.ts`: sono un'unica fonte,
+usata da badge, filtri e conteggi.
+
+`bozza: true` esclude il fascicolo dalla build di produzione ma lo lascia
+visibile in `npm run dev`.
+
+**I tre casi presenti sono segnaposto**: scritti per popolare l'archivio e
+mostrare i tre stati, non sono indagini reali.
+
+### Immagini
+
+Anche le copertine e l'immagine OG sono segnaposto, generate da script:
+
+```bash
+node scripts/genera-copertine.mjs   # 3 copertine astratte in src/assets/casi/
+node scripts/genera-og.mjs          # public/og-default.png + icone
+```
+
+Le copertine sono grafiche vettoriali renderizzate con sharp. L'immagine OG
+passa invece da Chromium, perché contiene testo e va composta con i font veri
+del progetto. Sostituendo i file, gli script non servono più.
 
 ### Dove mettere le cose
 
@@ -76,15 +129,24 @@ dei file. Per aggiornarli, ricopiare i `.woff2` dalle rispettive cartelle
 - `site` in `astro.config.mjs` alimenta canonical, Open Graph e sitemap. **Va
   aggiornato quando il dominio definitivo sostituisce il `workers.dev`**, in
   `astro.config.mjs`, `src/consts.ts` e `public/robots.txt`.
-- Canonical normalizzati senza slash finale (`trailingSlash: 'never'`).
+- Ogni pagina ha `title` e `description` propri, un solo `<h1>` e canonical
+  assoluto normalizzato senza slash finale (`trailingSlash: 'never'`).
 - Sitemap generata in build a `/sitemap-index.xml`, dichiarata in `robots.txt`
-  e in `<head>`. Gli endpoint `/api/` sono esclusi.
-- JSON-LD: prop `jsonLd` del layout per il caso normale, slot `head` per
-  quello che va scritto a mano.
+  e in `<head>`. Include tutte le pagine e tutti i casi; esclude `/api/`.
+- **JSON-LD.** Il grafo sitewide (`Organization` + `Person` + `WebSite`,
+  collegati per `@id`) esce da `BaseHead` su ogni pagina. Gli schemi di pagina
+  si aggiungono con la prop `jsonLd`: `Article` sui casi, `CollectionPage`
+  sull'archivio, `AboutPage` su chi sono, `BreadcrumbList` ovunque tranne la
+  home. I costruttori stanno in [`src/lib/seo.ts`](src/lib/seo.ts).
+- **Immagini OG dei casi**: generate con `getImage()`, non prese da
+  `copertina.src`. Quest'ultimo punta al sorgente, che in build non viene mai
+  emesso — il risultato sarebbe un'anteprima social rotta.
+- Le immagini passano da `astro:assets`: WebP con `srcset` per la pagina,
+  JPEG 1200×630 per le anteprime social.
 
-**Da fare prima di andare online:** mancano `public/og-default.png` (1200×630),
-`public/favicon.ico` e `public/apple-touch-icon.png`, referenziati in
-`BaseHead.astro`. C'è solo `favicon.svg`.
+Uno script di verifica (`title`/`description` unici, un solo H1, canonical
+assoluti, OG e JSON-LD presenti) va eseguito sull'HTML di `dist/` dopo il
+build — utile come controllo prima di ogni deploy.
 
 ## Modalità ibrida
 

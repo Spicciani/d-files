@@ -8,6 +8,7 @@
  */
 
 import { SITE_NAME, SITE_DESCRIPTION, SITE_OG_IMAGE, SITE_LOCALE } from '../consts';
+import { grafoSitewide } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -21,8 +22,11 @@ interface Props {
   /** Sovrascrive il canonico calcolato: serve solo per contenuti duplicati
    *  che devono puntare altrove (es. pagina 2 di un elenco). */
   canonical?: string;
-  /** Oggetto (o array di oggetti) JSON-LD serializzato in `<script>`. */
+  /** JSON-LD specifico della pagina, in aggiunta al grafo sitewide. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Metadati temporali, solo per `ogType="article"`. */
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
 const {
@@ -33,13 +37,14 @@ const {
   noindex = false,
   canonical,
   jsonLd,
+  publishedTime,
+  modifiedTime,
 } = Astro.props;
 
 /**
  * Canonico. `Astro.site` è impostato in astro.config.mjs, quindi in build è
- * sempre definito; in dev vale comunque perché lo leggiamo dalla stessa
- * config. Normalizziamo togliendo lo slash finale (la home resta "/") per
- * non generare due URL canonici per la stessa pagina.
+ * sempre definito. Normalizziamo togliendo lo slash finale (la home resta
+ * "/") per non generare due URL canonici per la stessa pagina.
  */
 const base = Astro.site ?? new URL(Astro.url.origin);
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -47,6 +52,10 @@ const canonicalURL = canonical ?? new URL(path, base).href;
 
 /** Le immagini social devono essere assolute: i crawler non risolvono i path relativi. */
 const imageURL = new URL(image, base).href;
+
+/* Il grafo sitewide (Organization + Person + WebSite) esce su ogni pagina;
+   gli schemi di pagina si aggiungono, non lo sostituiscono. */
+const schemiPagina = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <meta charset="utf-8" />
@@ -58,10 +67,10 @@ const imageURL = new URL(image, base).href;
 <link rel="canonical" href={canonicalURL} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-{/* Favicon: SVG per i browser moderni, ICO come ripiego. Il tema del
+{/* Favicon: SVG per i browser moderni, PNG come ripiego. Il tema del
     browser (barra indirizzi su mobile) segue il fondo del sito. */}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="theme-color" content="#0A0D0E" />
 
@@ -76,8 +85,15 @@ const imageURL = new URL(image, base).href;
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={imageURL} />
+<meta property="og:image:alt" content={description} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+{ogType === 'article' && publishedTime && (
+  <meta property="article:published_time" content={publishedTime} />
+)}
+{ogType === 'article' && modifiedTime && (
+  <meta property="article:modified_time" content={modifiedTime} />
+)}
 
 {/* --- Twitter / X --- */}
 <meta name="twitter:card" content="summary_large_image" />
@@ -86,14 +102,11 @@ const imageURL = new URL(image, base).href;
 <meta name="twitter:image" content={imageURL} />
 
 {/* --- Dati strutturati ---
-    Due strade: la prop `jsonLd` per il caso normale, e lo slot "head" del
-    layout per tutto ciò che va scritto a mano. */}
+    Grafo sitewide su ogni pagina, poi gli schemi specifici. Lo slot "head"
+    del layout resta disponibile per quello che va scritto a mano. */}
+<script is:inline type="application/ld+json" set:html={JSON.stringify(grafoSitewide())} />
 {
-  jsonLd && (
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={JSON.stringify(jsonLd)}
-    />
-  )
+  schemiPagina.map((schema) => (
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))
 }

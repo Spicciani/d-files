@@ -3,19 +3,24 @@
  * BaseLayout — scheletro di ogni pagina.
  *
  * Responsabilità: <html>, <head> (delegato a BaseHead), gli strati di
- * atmosfera e i punti di innesto per header/footer. Non contiene navigazione
- * né piede: quelli arrivano come slot, così il layout resta usabile anche per
- * pagine spoglie (404, ricevute, anteprime di stampa).
+ * atmosfera, l'intestazione e il piede.
+ *
+ * Header e footer sono contenuto di fallback degli slot omonimi: le pagine
+ * normali non li nominano e li ricevono, quelle che hanno bisogno di una
+ * cornice diversa (anteprime di stampa, ricevute) passano il proprio markup
+ * o uno slot vuoto per toglierli.
  *
  * Slot disponibili:
  *   head    — tag extra dentro <head> (JSON-LD scritto a mano, preload, feed)
- *   header  — barra di navigazione
+ *   header  — barra di navigazione (default: SiteHeader)
  *   default — contenuto, dentro <main>
- *   footer  — piede pagina
+ *   footer  — piede pagina (default: SiteFooter)
  */
 
 import type { ComponentProps } from 'astro/types';
 import BaseHead from '../components/BaseHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { SITE_LANG } from '../consts';
 
 /* Unico punto d'ingresso del design system: reset, token, font e primitive
@@ -45,13 +50,13 @@ const props = Astro.props;
       {/* Griglia millimetrata: sfuma verso il basso, resta dietro a tutto. */}
       <div class="grid-backdrop" aria-hidden="true"></div>
 
-      <slot name="header" />
+      <slot name="header"><SiteHeader /></slot>
 
       <main id="contenuto">
         <slot />
       </main>
 
-      <slot name="footer" />
+      <slot name="footer"><SiteFooter /></slot>
     </div>
   </body>
 </html>

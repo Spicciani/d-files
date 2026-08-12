@@ -1,0 +1,163 @@
+---
+/**
+ * Piede del sito. Le tre colonne di link riprendono la navigazione
+ * principale ma con voci più specifiche, come in un colophon.
+ */
+
+import { conteggi, dataBreve } from '../lib/casi';
+
+const n = await conteggi();
+
+/* «Ultimo aggiornamento» = data di build. È l'unica data onesta che il sito
+   può dichiarare senza inventarsela. */
+const aggiornamento = dataBreve(new Date());
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div>
+      <p class="site-footer__mark">D&#8209;FILES</p>
+      <p class="site-footer__about">
+        Archivio indipendente d'indagine sui fenomeni anomali. Nessuna
+        affiliazione istituzionale. Nessuna pubblicità. I rapporti sono
+        pubblici per intero, esclusi i dati identificativi dei testimoni.
+      </p>
+    </div>
+
+    <nav aria-labelledby="footer-archivio">
+      <p class="site-footer__title" id="footer-archivio">Archivio</p>
+      <ul class="site-footer__list" role="list">
+        <li><a href="/casi">Tutti i casi</a></li>
+        <li><a href="/casi#stato">Filtra per stato</a></li>
+        <li><a href="/chi-sono#metodo">Metodo</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="footer-contatto">
+      <p class="site-footer__title" id="footer-contatto">Contatto</p>
+      <ul class="site-footer__list" role="list">
+        <li><a href="/segnala">Segnala un evento</a></li>
+        <li><a href="/chi-sono">Chi sono</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <p class="site-footer__title">Stato</p>
+      <dl class="site-footer__stato">
+        <dt>Archivio</dt>
+        <dd class="is-online">Online</dd>
+        <dt>Fascicoli</dt>
+        <dd>{n.totale}</dd>
+        <dt>Aperti</dt>
+        <dd>{n['in-corso']}</dd>
+        <dt>Agg.</dt>
+        <dd>{aggiornamento}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="container site-footer__legal">
+    <span>© {new Date().getFullYear()} D&#8209;Files — documento non classificato</span>
+    <span>Curatore: <span class="redacted">███████ ██</span></span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border-width) solid var(--color-line);
+    background-color: var(--color-footer);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 0.6fr));
+    gap: var(--gap-columns-sm);
+    padding-block: 54px var(--space-10);
+  }
+
+  @media (max-width: 900px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+  }
+
+  .site-footer__mark {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--color-text-high);
+  }
+
+  .site-footer__about {
+    margin-top: var(--rhythm-label-lg);
+    max-width: 42ch;
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-tertiary);
+  }
+
+  .site-footer__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-fainter);
+  }
+
+  .site-footer__list {
+    display: grid;
+    gap: var(--rhythm-label);
+    margin-top: var(--rhythm-label-lg);
+    font-size: var(--text-list);
+  }
+
+  .site-footer__list a {
+    color: var(--color-text-secondary-dim);
+  }
+
+  .site-footer__list a:hover {
+    color: var(--color-accent);
+  }
+
+  /* Coppie etichetta/valore su due colonne, come un pannello di stato. */
+  .site-footer__stato {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px var(--space-3);
+    margin-top: var(--rhythm-label-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--color-text-tertiary);
+  }
+
+  .site-footer__stato dt {
+    letter-spacing: var(--tracking-data);
+    text-transform: uppercase;
+    color: var(--color-text-fainter);
+  }
+
+  .site-footer__stato dd {
+    margin: 0;
+  }
+
+  .site-footer__stato .is-online {
+    color: var(--color-accent);
+  }
+
+  .site-footer__legal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-4);
+    border-top: var(--border-width) solid #141a1b;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-data-wide);
+    text-transform: uppercase;
+    color: var(--color-text-footer);
+  }
+</style>

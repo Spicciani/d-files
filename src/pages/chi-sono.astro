@@ -1,0 +1,389 @@
+---
+/**
+ * Chi sono — la persona (anonima) e il metodo.
+ *
+ * L'anonimato è parte del contenuto, non una reticenza: la pagina spiega
+ * perché, invece di limitarsi a non dire il nome.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Briciole from '../components/Briciole.astro';
+import { schemaBriciole, ID } from '../lib/seo';
+import { AUTHOR } from '../consts';
+import { conteggi } from '../lib/casi';
+
+const n = await conteggi();
+const percorso = [{ label: 'Chi sono', href: '/chi-sono' }];
+
+/* La pagina è il riferimento principale della Person del grafo sitewide:
+   `mainEntity` lo dichiara esplicitamente invece di ridefinire l'entità. */
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'Chi sono',
+    description: AUTHOR.description,
+    mainEntity: { '@id': ID.persona },
+    inLanguage: 'it-IT',
+  },
+  schemaBriciole(percorso),
+];
+
+const principi = [
+  {
+    titolo: "L'onere della prova sta a chi afferma",
+    corpo:
+      "Vale per chi sostiene di aver visto un fantasma e vale identicamente per me quando sostengo che fosse un riflesso. Se affermo una causa, la devo dimostrare: altrimenti ho solo sostituito una storia con un'altra.",
+  },
+  {
+    titolo: 'La spiegazione noiosa va controllata per prima',
+    corpo:
+      "Non perché sia più vera per principio, ma perché è più facile da escludere. Un tubo che si contrae si verifica in una notte; un'ipotesi esotica richiede mesi e di solito arriva dopo aver saltato il tubo.",
+  },
+  {
+    titolo: 'Il testimone non è un sospettato',
+    corpo:
+      'Chi segnala un evento anomalo ha quasi sempre visto qualcosa di reale, e quasi mai quello che crede di aver visto. Sono due affermazioni diverse, e la seconda non toglie dignità alla prima.',
+  },
+  {
+    titolo: '«Non lo so» è un risultato',
+    corpo:
+      "Un archivio che pubblica solo i casi chiusi mente per omissione: dà l'impressione che il metodo funzioni sempre. I fascicoli irrisolti restano online proprio perché misurano il confine di quello che ho potuto verificare.",
+  },
+];
+
+const strumenti = [
+  ['Audio', 'Registrazione 96 kHz / 24 bit, analisi spettrale, ricerca di infrasuoni'],
+  ['Campo magnetico', 'Magnetometro fluxgate a tre assi'],
+  ['Termico', 'Termocamera e termometro a contatto'],
+  ['Vibrazioni', 'Sismometro a tre assi'],
+  ['Luce', 'Luxmetro, fotografia a lunga esposizione'],
+  ['Documenti', 'Esame ottico, verifica di registri e catene di custodia'],
+];
+
+const descrizione =
+  "Chi cura D-Files e con quale metodo: approccio scettico, misure prima delle ipotesi, esclusione sistematica delle cause ordinarie e pubblicazione integrale dei rapporti.";
+---
+
+<BaseLayout title="Chi sono — il metodo | D-Files" description={descrizione} jsonLd={jsonLd}>
+  <div class="container intestazione">
+    <Briciole percorso={percorso} />
+    <p class="kicker intestazione__kicker">Appendice A — identità e metodo</p>
+    <h1 class="intestazione__titolo">
+      Non firmo i rapporti.<br />
+      <em class="intestazione__em">Firmo</em> <span class="intestazione__accento">i dati</span>.
+    </h1>
+  </div>
+
+  <section class="container due-colonne" aria-labelledby="h-anonimato">
+    <div class="prosa">
+      <h2 id="h-anonimato">Perché sono anonimo</h2>
+      <p>
+        Non per protezione e non per posa. Per una ragione tecnica: nel
+        momento in cui un rapporto porta un nome, il lettore comincia a
+        valutare il nome invece della misura.
+      </p>
+      <p>
+        Ho visto succedere in entrambe le direzioni. Un rapporto firmato da
+        qualcuno con i titoli giusti viene creduto anche quando la
+        metodologia è debole; lo stesso rapporto firmato da uno sconosciuto
+        viene liquidato anche quando è solido. In tutti e due i casi si è
+        smesso di leggere i numeri.
+      </p>
+      <p>
+        Qui i numeri ci sono tutti: strumenti, valori, condizioni, cosa ho
+        escluso e come. È materiale sufficiente perché chiunque abbia gli
+        stessi strumenti possa rifare le misure e smentirmi. <strong
+          >Questa è l'unica credenziale che ha senso pretendere</strong
+        >, e non richiede che io dica come mi chiamo.
+      </p>
+      <p>
+        I dati identificativi dei testimoni seguono la stessa regola, per il
+        motivo opposto: loro non hanno scelto di essere pubblici. Nei
+        fascicoli compaiono con l'iniziale, e le coordinate sono arrotondate
+        quando indicherebbero un'abitazione privata.
+      </p>
+    </div>
+
+    <aside class="panel numeri">
+      <p class="panel__head">
+        <span>Archivio in cifre</span>
+        <span class="numeri__mod">EST. 2019</span>
+      </p>
+      <dl class="numeri__dati">
+        <div>
+          <dd class="stat">{n.totale}</dd>
+          <dt class="micro-label">Fascicoli pubblicati</dt>
+        </div>
+        <div>
+          <dd class="stat">{n.risolto}</dd>
+          <dt class="micro-label">Con causa identificata</dt>
+        </div>
+        <div>
+          <dd class="stat">{n['in-corso']}</dd>
+          <dt class="micro-label">Indagini aperte</dt>
+        </div>
+        <div>
+          <dd class="stat stat--fioco">{n.irrisolto}</dd>
+          <dt class="micro-label">Chiusi senza spiegazione</dt>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="container sezione" id="metodo" aria-labelledby="h-principi">
+    <div class="sezione__testata">
+      <p class="kicker">Sezione 02 — principi</p>
+      <h2 id="h-principi">Quattro regole, applicate sempre</h2>
+      <p class="sezione__intro">
+        Non sono un manifesto: sono i vincoli che mi impedisco di violare
+        quando un caso diventa interessante — cioè esattamente quando la
+        tentazione di violarli è più forte.
+      </p>
+    </div>
+
+    <ol class="principi" role="list">
+      {
+        principi.map((p, i) => (
+          <li class="principio">
+            <p class="principio__n">{String(i + 1).padStart(2, '0')}</p>
+            <div>
+              <h3 class="principio__titolo">{p.titolo}</h3>
+              <p class="principio__corpo">{p.corpo}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container sezione" aria-labelledby="h-strumenti">
+    <div class="sezione__testata">
+      <p class="kicker">Sezione 03 — dotazione</p>
+      <h2 id="h-strumenti">Cosa uso</h2>
+      <p class="sezione__intro">
+        Niente di esoterico e niente di costoso. Sono strumenti da laboratorio
+        didattico o da manutenzione industriale: la differenza non la fa
+        l'apparecchio, la fa il protocollo con cui lo si usa.
+      </p>
+    </div>
+
+    <dl class="strumenti">
+      {
+        strumenti.map(([categoria, dettaglio]) => (
+          <div class="strumenti__riga">
+            <dt>{categoria}</dt>
+            <dd>{dettaglio}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <p class="chiusura">
+      Se ha visto, sentito o misurato qualcosa che non torna, <a href="/segnala"
+        >apra un fascicolo</a
+      >. Nessuna segnalazione viene giudicata prima di essere letta.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .intestazione {
+    padding-block: var(--section-top) 0;
+  }
+
+  .intestazione__kicker {
+    margin-top: var(--rhythm-block);
+  }
+
+  .intestazione__titolo {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .intestazione__em {
+    font-style: italic;
+    font-weight: var(--weight-light);
+    color: #9eaaaa;
+  }
+
+  .intestazione__accento {
+    color: var(--color-accent);
+  }
+
+  .due-colonne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--gap-columns-sm);
+    align-items: start;
+    padding-block: var(--space-16) var(--section-bottom);
+  }
+
+  @media (max-width: 900px) {
+    .due-colonne {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .prosa {
+    max-width: 66ch;
+    font-size: var(--text-body);
+    line-height: var(--leading-prose);
+    color: var(--color-text-secondary);
+  }
+
+  .prosa h2 {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-h3);
+  }
+
+  .prosa p {
+    margin-bottom: var(--space-6);
+  }
+
+  .prosa strong {
+    color: var(--color-text-high);
+    font-weight: var(--weight-regular);
+  }
+
+  /* ---------- Archivio in cifre ---------- */
+  .numeri__mod {
+    color: var(--color-accent);
+  }
+
+  .numeri__dati {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: var(--card-padding);
+  }
+
+  .numeri__dati div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .numeri__dati dd {
+    margin: 0;
+  }
+
+  .stat--fioco {
+    color: var(--color-text-tertiary);
+  }
+
+  /* ---------- Sezioni ---------- */
+  .sezione {
+    padding-bottom: var(--section-bottom-lg);
+  }
+
+  .sezione__testata {
+    max-width: 62ch;
+  }
+
+  .sezione__testata h2 {
+    margin-top: var(--space-3);
+  }
+
+  .sezione__intro {
+    margin-top: var(--rhythm-title);
+    font-size: var(--text-body);
+    line-height: var(--leading-prose);
+    color: var(--color-text-secondary);
+  }
+
+  /* ---------- Principi ---------- */
+  .principi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-hairline);
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+    background-color: var(--color-line);
+    border: var(--border-width) solid var(--color-line);
+  }
+
+  @media (max-width: 800px) {
+    .principi {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .principio {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: 30px var(--card-padding) 34px;
+    background-color: var(--color-surface);
+  }
+
+  .principio__n {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label-wide);
+    color: var(--color-accent);
+    padding-top: 4px;
+  }
+
+  .principio__titolo {
+    font-size: var(--text-h4);
+    line-height: var(--leading-title);
+    color: var(--color-text-high);
+  }
+
+  .principio__corpo {
+    margin-top: var(--rhythm-label);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+  }
+
+  /* ---------- Strumenti ---------- */
+  .strumenti {
+    margin: var(--space-10) 0 0;
+    border-top: var(--border-width) solid var(--color-line);
+  }
+
+  .strumenti__riga {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-4) 0;
+    border-bottom: var(--border-width) solid var(--color-line-faint);
+  }
+
+  @media (max-width: 700px) {
+    .strumenti__riga {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+  }
+
+  .strumenti__riga dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    padding-top: 3px;
+  }
+
+  .strumenti__riga dd {
+    margin: 0;
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+  }
+
+  .chiusura {
+    margin-top: var(--space-12);
+    max-width: 58ch;
+    font-size: var(--text-body);
+    line-height: var(--leading-prose);
+    color: var(--color-text-secondary);
+  }
+</style>

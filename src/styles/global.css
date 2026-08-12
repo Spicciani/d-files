@@ -380,12 +380,22 @@ textarea.field__control {
   border: 0;
 }
 
-/* Dato redatto: il nero sopra il testo. Resta selezionabile solo di nome —
-   `user-select: none` impedisce di copiarlo per sbaglio. */
+/* Dato redatto: la barra sopra il testo. `user-select: none` impedisce di
+   copiarlo per sbaglio.
+
+   Il fondo non può essere `currentColor`: `color: transparent` sulla stessa
+   regola rende trasparente anche quello, e la barra sparisce. Serve un
+   colore proprio, sovrascrivibile dal contesto (su carta va l'inchiostro). */
 .redacted {
-  background-color: currentColor;
+  --redacted-bg: var(--color-text-fainter);
+  background-color: var(--redacted-bg);
   color: transparent;
   user-select: none;
+}
+
+/* Sui blocchi chiari la barra è d'inchiostro, non grigia. */
+.paper .redacted {
+  --redacted-bg: var(--color-ink);
 }
 
 /* ==========================================================================

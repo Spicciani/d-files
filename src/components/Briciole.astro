@@ -1,0 +1,81 @@
+---
+/**
+ * Briciole di pane visibili.
+ *
+ * Il `BreadcrumbList` JSON-LD corrispondente va passato a parte dalla pagina
+ * (vedi `schemaBriciole` in `src/lib/seo.ts`): tenerli separati permette di
+ * mostrare le briciole senza dichiararle, e viceversa.
+ */
+
+import type { Briciola } from '../lib/seo';
+
+interface Props {
+  /** Il percorso dopo la home, che viene aggiunta qui. */
+  percorso: readonly Briciola[];
+}
+
+const { percorso } = Astro.props;
+const tutte = [{ label: 'Home', href: '/' }, ...percorso];
+---
+
+<nav class="briciole" aria-label="Percorso">
+  <ol role="list">
+    {
+      tutte.map((b, i) => {
+        const ultima = i === tutte.length - 1;
+        return (
+          <li>
+            {ultima ? (
+              <span aria-current="page">{b.label}</span>
+            ) : (
+              <>
+                <a href={b.href}>{b.label}</a>
+                <span class="briciole__sep" aria-hidden="true">
+                  /
+                </span>
+              </>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>
+
+<style>
+  .briciole ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .briciole li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .briciole a {
+    color: var(--color-text-faint);
+  }
+
+  .briciole a:hover {
+    color: var(--color-accent);
+  }
+
+  .briciole [aria-current='page'] {
+    color: var(--color-text-tertiary);
+  }
+
+  .briciole__sep {
+    color: var(--color-text-fainter);
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+/**
+ * Etichetta di stato di un fascicolo.
+ *
+ * Il colore da solo non basta a comunicare lo stato (né a chi non distingue
+ * i colori, né a chi legge con uno screen reader): l'etichetta è sempre
+ * testuale, e il colore la accompagna.
+ */
+
+import { STATI, type Stato } from '../consts';
+
+interface Props {
+  stato: Stato;
+  /** `sm` per le card, `md` per la testata del fascicolo. */
+  dimensione?: 'sm' | 'md';
+}
+
+const { stato, dimensione = 'sm' } = Astro.props;
+const { label, descrizione, colore, bordo } = STATI[stato];
+---
+
+<span
+  class:list={['badge', `badge--${dimensione}`]}
+  style={`--badge-colore: ${colore}; --badge-bordo: ${bordo};`}
+  title={descrizione}
+>
+  {label}
+</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    border: var(--border-width) solid var(--badge-bordo);
+    color: var(--badge-colore);
+    font-family: var(--font-mono);
+    letter-spacing: var(--tracking-data-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge--sm {
+    padding: 4px 9px;
+    font-size: var(--text-micro);
+  }
+
+  .badge--md {
+    padding: 6px var(--space-3);
+    font-size: var(--text-label);
+  }
+</style>

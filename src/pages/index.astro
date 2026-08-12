@@ -1,150 +1,429 @@
 ---
 /**
- * Home — segnaposto.
+ * Home.
  *
- * Lo scaffold si ferma qui: nessun contenuto reale, nessun dato finto.
- * Questa pagina esiste per verificare che layout, token e font si tengano
- * insieme. Le sezioni del design (hero, metodo, casi, scheda, modulo) vanno
- * costruite come componenti in `src/components/` e composte qui.
+ * Tre blocchi: chi sono e cosa faccio (hero), come lavoro (metodo), cosa ho
+ * trovato (ultimi casi). Le statistiche sono calcolate dai contenuti reali,
+ * non scritte a mano: se l'archivio cresce, i numeri seguono.
  */
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_TITLE_DEFAULT, SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '../consts';
+import CasoCard from '../components/CasoCard.astro';
+import { ultimiCasi, conteggi } from '../lib/casi';
+import { SITE_TITLE_DEFAULT } from '../consts';
 
-/* Dati strutturati della home. Le schede caso useranno invece `Article`
-   o `Report`, passandoli con la stessa prop. */
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE_NAME,
-  url: SITE_URL,
-  description: SITE_DESCRIPTION,
-  inLanguage: 'it-IT',
-};
+const casi = await ultimiCasi(3);
+const n = await conteggi();
+
+const metodo = [
+  {
+    n: '01',
+    titolo: 'Ricezione',
+    corpo:
+      'Ogni segnalazione entra in archivio con un numero di protocollo, anche quella che sembra un errore. Niente viene scartato prima di essere letto.',
+  },
+  {
+    n: '02',
+    titolo: 'Misura',
+    corpo:
+      'Strumenti prima di ipotesi: audio, campo magnetico, temperatura, sismica, luce. Quello che non si misura non si discute.',
+  },
+  {
+    n: '03',
+    titolo: 'Esclusione',
+    corpo:
+      'Si elencano le cause ordinarie e si prova a escluderle una per una, per iscritto. Le più noiose si controllano per prime, perché di solito sono quelle giuste.',
+  },
+  {
+    n: '04',
+    titolo: 'Pubblicazione',
+    corpo:
+      'Il rapporto esce comunque, anche quando la conclusione è «non spiegato, per ora». Un archivio che pubblica solo i successi non è un archivio.',
+  },
+];
+
+const descrizione =
+  'Raccolgo segnalazioni di eventi anomali e le riduco a misure, dati e verifiche ripetibili. Nessuna fede richiesta: strumenti, protocollo e rapporti pubblici, anche quando il risultato è inconcludente.';
 ---
 
-<BaseLayout title={SITE_TITLE_DEFAULT} jsonLd={jsonLd}>
-  <header slot="header" class="site-header">
-    <div class="site-header__inner container">
-      <div class="wordmark">
-        <span class="wordmark__name">D&#8209;FILES</span>
-        <span class="wordmark__note">Archivio d'indagine · est. 2019</span>
+<BaseLayout title={SITE_TITLE_DEFAULT} description={descrizione}>
+  <!-- ================= HERO ================= -->
+  <section class="hero container">
+    <div class="hero__testo">
+      <p class="hero__protocollo">
+        <span class="hero__protocollo-n">FASC. 000</span>
+        <span class="hero__rule" aria-hidden="true"></span>
+        <span>Livello d'accesso: pubblico</span>
+      </p>
+
+      <h1 class="hero__titolo">
+        Ogni fenomeno<br />
+        ha un meccanismo.<br />
+        <em class="hero__em">Trovarlo è</em> <span class="hero__accento">il lavoro</span>.
+      </h1>
+
+      <p class="lead hero__lead">
+        Raccolgo segnalazioni di eventi anomali — luci, suoni, apparizioni,
+        coincidenze impossibili — e le riduco a misure, dati e verifiche
+        ripetibili. Nessuna fede richiesta. Solo strumenti, protocollo e la
+        disciplina di scrivere anche quando il risultato è «inconcludente».
+      </p>
+
+      <div class="hero__azioni">
+        <a href="/segnala" class="btn btn--accent">
+          Segnala un evento <span aria-hidden="true">↗</span>
+        </a>
+        <a href="/casi" class="btn btn--ghost">Sfoglia l'archivio</a>
       </div>
-      <span class="micro-label">Scaffold</span>
-    </div>
-  </header>
 
-  <section class="section container placeholder">
-    <p class="kicker">Fasc. 000 — impianto</p>
-    <h1 class="placeholder__title">
-      Struttura in piedi.<br />
-      <span class="placeholder__title-em">Il contenuto</span> <span
-        class="placeholder__title-accent">arriva dopo</span
-      >.
-    </h1>
-    <p class="lead">
-      Progetto Astro, design system e layout di base sono pronti. Le pagine di
-      contenuto non sono ancora state scritte: questa home è un segnaposto che
-      serve solo a verificare token, font e impianto tipografico.
-    </p>
-
-    <div class="placeholder__actions">
-      <span class="btn btn--accent">Bottone accento</span>
-      <span class="btn btn--ghost">Bottone contorno</span>
+      <dl class="stats">
+        <div class="stats__voce">
+          <dd class="stat">{n.totale}</dd>
+          <dt class="micro-label">Fascicoli in archivio</dt>
+        </div>
+        <div class="stats__voce">
+          <dd class="stat">{n.risolto}</dd>
+          <dt class="micro-label">Spiegati</dt>
+        </div>
+        <div class="stats__voce">
+          <dd class="stat stat--accento">{n['in-corso'] + n.irrisolto}</dd>
+          <dt class="micro-label">Senza conclusione</dt>
+        </div>
+      </dl>
     </div>
+
+    <!-- Pannello «cosa non è»: mette in chiaro il patto col lettore. -->
+    <aside class="patto panel">
+      <p class="panel__head">
+        <span>Condizioni di lettura</span>
+        <span class="patto__mod">MOD. 1/A</span>
+      </p>
+      <ul class="patto__lista" role="list">
+        <li>
+          <span class="patto__no" aria-hidden="true">—</span>
+          <span><strong>Non</strong> sostengo che esistano fenomeni soprannaturali.</span>
+        </li>
+        <li>
+          <span class="patto__no" aria-hidden="true">—</span>
+          <span><strong>Non</strong> sostengo che non esistano.</span>
+        </li>
+        <li>
+          <span class="patto__si" aria-hidden="true">+</span>
+          <span>Sostengo che la maggior parte delle cose strane abbia una causa ordinaria, e che valga la pena cercarla.</span>
+        </li>
+        <li>
+          <span class="patto__si" aria-hidden="true">+</span>
+          <span>Quando non la trovo, lo scrivo. Non è una prova di niente: è il confine di quello che ho potuto misurare.</span>
+        </li>
+      </ul>
+      <p class="patto__firma">
+        <span>Curatore</span>
+        <span class="redacted">████ ██████</span>
+      </p>
+    </aside>
   </section>
 
-  <footer slot="footer" class="site-footer">
-    <div class="container site-footer__inner">
-      <span>© 2026 D&#8209;Files — documento non classificato</span>
-      <span>Scaffold v0.0.1</span>
+  <!-- ================= METODO ================= -->
+  <section class="container sezione" aria-labelledby="h-metodo">
+    <div class="sezione__testata">
+      <p class="kicker">Sezione 01 — approccio</p>
+      <h2 id="h-metodo">Indago il mistero per trovarci dentro la spiegazione</h2>
+      <p class="sezione__intro">
+        Un fenomeno inspiegato non è un fenomeno inspiegabile: quasi sempre è
+        un fenomeno che nessuno ha ancora avuto la pazienza di misurare. Il
+        lavoro consiste nel dare a ogni segnalazione la stessa possibilità di
+        essere presa sul serio — e lo stesso trattamento severo.
+      </p>
     </div>
-  </footer>
+
+    <ol class="metodo" role="list">
+      {
+        metodo.map((m) => (
+          <li class="metodo__passo">
+            <p class="metodo__n">{m.n}</p>
+            <h3 class="metodo__titolo">{m.titolo}</h3>
+            <p class="metodo__corpo">{m.corpo}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- ================= ULTIMI CASI ================= -->
+  <section class="container sezione" aria-labelledby="h-casi">
+    <div class="sezione__barra">
+      <div>
+        <p class="kicker">Sezione 02 — archivio</p>
+        <h2 id="h-casi">Ultimi casi</h2>
+      </div>
+      <a href="/casi" class="sezione__tutti">Tutti i fascicoli ↗</a>
+    </div>
+
+    <div class="griglia-casi">
+      {casi.map((caso, i) => <CasoCard caso={caso} prioritaria={i === 0} />)}
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  /* Stili locali alla home: Astro li scopa su questo componente.
-     Le regole riusabili stanno in `global.css`, non qui. */
-
-  .site-header {
-    border-bottom: var(--border-width) solid var(--color-line);
-    background-color: rgb(10 13 14 / 0.72);
-    backdrop-filter: blur(6px);
+  /* ---------- Hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    gap: var(--gap-columns);
+    align-items: start;
+    padding-block: var(--section-top) var(--section-bottom);
   }
 
-  .site-header__inner {
+  @media (max-width: 1000px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .hero__protocollo {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-8);
-    padding-block: 22px;
-  }
-
-  .wordmark {
-    display: flex;
-    align-items: baseline;
     gap: var(--rhythm-label-lg);
-    flex-wrap: wrap;
-  }
-
-  .wordmark__name {
     font-family: var(--font-mono);
-    font-size: var(--text-wordmark);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-wordmark);
-    color: var(--color-text-high);
-  }
-
-  .wordmark__note {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: 0.22em;
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label-wide);
     text-transform: uppercase;
     color: var(--color-text-faint);
   }
 
-  .placeholder__title {
-    margin-block: var(--rhythm-block-lg) 0;
+  .hero__protocollo-n {
+    color: var(--color-accent);
   }
 
-  .placeholder__title-em {
+  .hero__rule {
+    flex: 0 0 40px;
+    height: 1px;
+    background-color: var(--color-border-strong);
+  }
+
+  .hero__titolo {
+    margin-top: var(--card-padding);
+  }
+
+  .hero__em {
     font-style: italic;
     font-weight: var(--weight-light);
     color: #9eaaaa;
   }
 
-  .placeholder__title-accent {
+  .hero__accento {
     color: var(--color-accent);
   }
 
-  .placeholder .lead {
+  .hero__lead {
     margin-top: var(--rhythm-title-lg);
   }
 
-  .placeholder__actions {
+  .hero__azioni {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
+    gap: 18px;
     margin-top: var(--space-10);
     flex-wrap: wrap;
   }
 
-  .site-footer {
+  /* ---------- Statistiche ----------
+     `dd` prima di `dt` nel markup: il numero è il dato, l'etichetta lo
+     descrive. L'ordine visivo lo impone `flex-direction: column`. */
+  .stats {
+    display: flex;
+    gap: var(--space-12);
+    margin-top: var(--space-16);
+    padding-top: var(--rhythm-block-lg);
     border-top: var(--border-width) solid var(--color-line);
-    background-color: var(--color-footer);
+    flex-wrap: wrap;
   }
 
-  .site-footer__inner {
+  .stats__voce {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stats__voce dd {
+    margin: 0;
+  }
+
+  .stat--accento {
+    color: var(--color-accent);
+  }
+
+  /* ---------- Patto di lettura ---------- */
+  .patto__mod {
+    color: var(--color-accent);
+  }
+
+  .patto__lista {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--card-padding);
+    margin: 0;
+    list-style: none;
+  }
+
+  .patto__lista li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: var(--space-3);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+  }
+
+  .patto__lista strong {
+    color: var(--color-text-high);
+    font-weight: var(--weight-regular);
+  }
+
+  .patto__no,
+  .patto__si {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.7;
+  }
+
+  .patto__no {
+    color: var(--color-text-fainter);
+  }
+
+  .patto__si {
+    color: var(--color-accent);
+  }
+
+  .patto__firma {
+    display: flex;
     justify-content: space-between;
-    gap: var(--space-6);
-    padding-block: var(--space-4);
-    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--card-padding);
+    border-top: var(--border-width) solid #1e2629;
+    background-color: var(--color-chrome);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
-    letter-spacing: var(--tracking-data-wide);
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--color-text-footer);
+    color: var(--color-text-fainter);
+  }
+
+  /* ---------- Sezioni ---------- */
+  .sezione {
+    padding-bottom: var(--section-bottom-lg);
+  }
+
+  .sezione__testata {
+    max-width: 62ch;
+  }
+
+  .sezione__testata h2 {
+    margin-top: var(--space-3);
+  }
+
+  .sezione__intro {
+    margin-top: var(--rhythm-title);
+    font-size: var(--text-body);
+    line-height: var(--leading-prose);
+    color: var(--color-text-secondary);
+  }
+
+  .sezione__barra {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-10);
+    padding-bottom: var(--card-padding);
+    border-bottom: var(--border-width) solid var(--color-border-strong);
+    flex-wrap: wrap;
+  }
+
+  .sezione__barra h2 {
+    margin-top: var(--space-3);
+  }
+
+  .sezione__tutti {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-nav);
+    text-transform: uppercase;
+  }
+
+  /* ---------- Metodo ---------- */
+  .metodo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--grid-hairline);
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+    background-color: var(--color-line);
+    border: var(--border-width) solid var(--color-line);
+  }
+
+  @media (max-width: 1000px) {
+    .metodo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .metodo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .metodo__passo {
+    padding: 30px var(--card-padding) 34px;
+    background-color: var(--color-surface);
+    transition: background-color var(--transition-fast);
+  }
+
+  .metodo__passo:hover {
+    background-color: var(--color-surface-raised);
+  }
+
+  .metodo__n {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-label-wide);
+    color: var(--color-accent);
+  }
+
+  .metodo__titolo {
+    margin-top: var(--space-4);
+    font-size: var(--text-h4);
+    color: var(--color-text-high);
+  }
+
+  .metodo__corpo {
+    margin-top: var(--rhythm-label);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+  }
+
+  /* ---------- Griglia casi ---------- */
+  .griglia-casi {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-hairline);
+    background-color: var(--color-line);
+    border: var(--border-width) solid var(--color-line);
+    border-top: none;
+  }
+
+  @media (max-width: 1000px) {
+    .griglia-casi {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .griglia-casi {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

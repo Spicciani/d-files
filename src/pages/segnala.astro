@@ -1,0 +1,426 @@
+---
+/**
+ * Modulo di segnalazione — solo markup.
+ *
+ * Il form non è collegato: `action` punta all'endpoint on-demand
+ * (`src/pages/api/segnalazione.ts`), che oggi risponde 501. Finché il backend
+ * non c'è, il modulo è deliberatamente disattivato e lo dichiara, invece di
+ * fingere un invio che si perde.
+ *
+ * Il markup è però già quello definitivo: campi con `name`, `required` dove
+ * serve, `autocomplete` corretti. Quando l'endpoint sarà pronto basterà
+ * togliere `inert` e il banner.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Briciole from '../components/Briciole.astro';
+import { schemaBriciole } from '../lib/seo';
+
+const percorso = [{ label: 'Segnala', href: '/segnala' }];
+const jsonLd = [schemaBriciole(percorso)];
+
+const categorie = ['Visivo', 'Acustico', 'Fisico', 'Temporale', 'Documentale', 'Altro'];
+
+const descrizione =
+  "Modulo per segnalare un evento anomalo all'archivio D-Files. Descriva l'accaduto come lo ricorda: luogo, data, testimoni e resoconto. Anonimato disponibile.";
+---
+
+<BaseLayout title="Segnala un evento — D-Files" description={descrizione} jsonLd={jsonLd}>
+  <div class="container intestazione">
+    <Briciole percorso={percorso} />
+    <p class="kicker intestazione__kicker">Modulo di segnalazione — MOD. 7/B</p>
+    <h1 class="intestazione__titolo">Segnala un evento</h1>
+    <p class="lead intestazione__lead">
+      Descriva l'accaduto come lo ricorda, non come pensa che debba suonare.
+      Le imprecisioni sono dati; le omissioni no.
+    </p>
+  </div>
+
+  <section class="container modulo-sezione">
+    <!-- Avviso di stato: il form esiste ma non riceve ancora nulla. -->
+    <p class="avviso" role="status" id="avviso-stato">
+      <span class="avviso__tag">Non attivo</span>
+      {/* Il testo sta in un solo span: `.avviso` è un flex container, e senza
+          questo involucro il `gap` si inserirebbe attorno a ogni frammento. */}
+      <span>
+        Il modulo è in fase di collaudo e <strong>non trasmette ancora nulla</strong>.
+        Le segnalazioni inviate da questa pagina non vengono registrate.
+      </span>
+    </p>
+
+    <div class="modulo-griglia">
+      <form
+        class="panel modulo"
+        action="/api/segnalazione"
+        method="post"
+        inert
+        aria-describedby="avviso-stato"
+      >
+        <p class="panel__head">
+          <span>Scheda di primo contatto</span>
+          <span class="modulo__v">v3</span>
+        </p>
+
+        <div class="modulo__campi">
+          <label class="field">
+            <span class="micro-label">01 — Luogo dell'evento</span>
+            <input
+              class="field__control"
+              type="text"
+              name="luogo"
+              required
+              autocomplete="off"
+              placeholder="Comune, provincia o coordinate"
+            />
+          </label>
+
+          <div class="modulo__coppia">
+            <label class="field">
+              <span class="micro-label">02 — Data e ora</span>
+              <input
+                class="field__control"
+                type="text"
+                name="quando"
+                required
+                autocomplete="off"
+                placeholder="GG.MM.AAAA — 00:00"
+              />
+            </label>
+
+            <label class="field">
+              <span class="micro-label">03 — Testimoni</span>
+              <input
+                class="field__control"
+                type="number"
+                name="testimoni"
+                min="0"
+                step="1"
+                placeholder="Numero di presenti"
+              />
+            </label>
+          </div>
+
+          <fieldset class="modulo__fieldset">
+            <legend class="micro-label">04 — Categoria percepita</legend>
+            <div class="modulo__chip-riga">
+              {
+                categorie.map((c, i) => (
+                  <label class="radio-chip">
+                    <input type="radio" name="categoria" value={c.toLowerCase()} checked={i === 0} />
+                    <span>{c}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span class="micro-label">05 — Resoconto</span>
+            <textarea
+              class="field__control"
+              name="resoconto"
+              rows="7"
+              required
+              placeholder="Cosa ha visto, sentito o misurato. Includa ciò che ha già escluso e come."
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span class="micro-label">06 — Recapito (facoltativo)</span>
+            <input
+              class="field__control"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="Solo se desidera essere ricontattato"
+            />
+          </label>
+
+          <div class="modulo__coda">
+            <label class="checkbox">
+              <input type="checkbox" name="anonimo" checked />
+              <span>Mantieni l'anonimato nel fascicolo pubblico</span>
+            </label>
+
+            <button type="submit" class="btn btn--accent" disabled>
+              Invia segnalazione
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <aside class="note">
+        <div class="note__blocco">
+          <h2 class="note__titolo">Cosa succede dopo</h2>
+          <ol class="note__lista">
+            <li>La segnalazione entra in coda di triage con un numero di protocollo.</li>
+            <li>Le viene assegnata una categoria e, se serve, le chiedo dei chiarimenti.</li>
+            <li>Se è verificabile sul posto, organizzo un sopralluogo con strumentazione.</li>
+            <li>Il fascicolo viene pubblicato, quale che sia la conclusione.</li>
+          </ol>
+        </div>
+
+        <div class="note__blocco">
+          <h2 class="note__titolo">Cosa non serve</h2>
+          <ul class="note__lista">
+            <li>Non serve una spiegazione: quella è il mio lavoro, non il suo.</li>
+            <li>Non serve essere sicuri. «Forse ho visto» è una segnalazione valida.</li>
+            <li>Non servono prove. Se ha foto o registrazioni le chiederò dopo.</li>
+          </ul>
+        </div>
+
+        <div class="note__blocco note__blocco--privacy">
+          <h2 class="note__titolo">Riservatezza</h2>
+          <p class="note__testo">
+            I dati identificativi non compaiono mai nei fascicoli pubblici. Le
+            coordinate vengono arrotondate quando indicherebbero
+            un'abitazione privata. Il recapito, se lo lascia, serve solo per i
+            chiarimenti e non viene pubblicato né ceduto.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intestazione {
+    padding-block: var(--section-top) 0;
+  }
+
+  .intestazione__kicker {
+    margin-top: var(--rhythm-block);
+  }
+
+  .intestazione__titolo {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .intestazione__lead {
+    margin-top: var(--rhythm-title);
+  }
+
+  .modulo-sezione {
+    padding-block: var(--space-10) var(--section-bottom-lg);
+  }
+
+  /* ---------- Avviso di stato ---------- */
+  .avviso {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: var(--border-width) solid #3a382f;
+    background-color: rgb(229 220 198 / 0.04);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+    flex-wrap: wrap;
+  }
+
+  .avviso__tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-paper);
+    border: var(--border-width) solid #3a382f;
+    padding: 3px 8px;
+  }
+
+  .avviso strong {
+    color: var(--color-paper);
+    font-weight: var(--weight-regular);
+  }
+
+  /* ---------- Impianto ---------- */
+  .modulo-griglia {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--gap-columns-sm);
+    align-items: start;
+    margin-top: var(--space-8);
+  }
+
+  @media (max-width: 900px) {
+    .modulo-griglia {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .modulo__v {
+    color: var(--color-accent);
+  }
+
+  /* `inert` toglie il form dall'interazione e dalla sequenza di tabulazione;
+     l'opacità lo dichiara anche visivamente. */
+  .modulo[inert] {
+    opacity: 0.62;
+  }
+
+  .modulo__campi {
+    display: grid;
+    gap: var(--gap-form);
+    padding: 30px var(--card-padding);
+  }
+
+  .modulo__coppia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-form);
+  }
+
+  @media (max-width: 520px) {
+    .modulo__coppia {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .modulo__fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .modulo__chip-riga {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-chip);
+    margin-top: var(--rhythm-label);
+  }
+
+  /* Chip a radio: il controllo nativo resta, nascosto ma focalizzabile. */
+  .radio-chip input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .radio-chip span {
+    display: inline-block;
+    padding: var(--nav-padding-y) 14px;
+    border: var(--border-width) solid var(--color-border-field);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-data-wide);
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    transition:
+      border-color var(--transition),
+      color var(--transition),
+      background-color var(--transition);
+  }
+
+  .radio-chip input:checked + span {
+    border-color: var(--color-accent);
+    background-color: rgb(121 231 216 / 0.1);
+    color: var(--color-accent);
+  }
+
+  .radio-chip input:focus-visible + span {
+    outline: var(--border-width) solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .modulo__coda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-top: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--rhythm-label);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: var(--tracking-data);
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+  }
+
+  .checkbox input {
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border: var(--border-width) solid #3a4447;
+    background-color: transparent;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+  }
+
+  .checkbox input:checked {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+  }
+
+  .checkbox input:checked::after {
+    content: '';
+    width: 7px;
+    height: 4px;
+    border-left: 2px solid var(--color-on-accent);
+    border-bottom: 2px solid var(--color-on-accent);
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  .btn[disabled] {
+    cursor: not-allowed;
+  }
+
+  /* ---------- Note laterali ---------- */
+  .note {
+    display: grid;
+    gap: var(--grid-hairline);
+    background-color: var(--color-line);
+    border: var(--border-width) solid var(--color-line);
+  }
+
+  .note__blocco {
+    padding: var(--card-padding);
+    background-color: var(--color-surface);
+  }
+
+  .note__blocco--privacy {
+    background-color: var(--color-chrome);
+  }
+
+  .note__titolo {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .note__lista {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--rhythm-title) 0 0;
+    padding-left: var(--space-5);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+  }
+
+  .note__lista li::marker {
+    color: var(--color-text-fainter);
+  }
+
+  .note__testo {
+    margin-top: var(--rhythm-title);
+    font-size: var(--text-list);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary-dim);
+  }
+</style>
